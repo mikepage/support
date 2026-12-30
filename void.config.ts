@@ -18,7 +18,7 @@ export default defineConfig({
     // The personal account (the profile in package.json's scripts).
     account_id: "eee4e88ce8e7906927dbf3b285a9cf92",
     routes: [{ pattern: "support.mikepage.nl", custom_domain: true }],
-    // Only through the domain, which Cloudflare Access guards.
+    // Only through the domain.
     workers_dev: false,
     preview_urls: false,
     observability: { enabled: true },

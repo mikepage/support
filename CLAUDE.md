@@ -29,8 +29,6 @@ secrets, D1, queues. Never `wrangler deploy` or `void deploy`. The Worker is
 - `lib/mail` has files from EmailFlare (Elastic License 2.0): keep their notices.
 - Every loader, action and route checks the role first
   (`access.requireRole`); the user id comes from it, never from input.
-- No MCP tool (`lib/mcp.ts`) sends mail, deletes, blocks or changes settings:
-  the mail an AI client reads may try to make it do so.
 - The one exception to the role check is the chat widget: `routes/api/widget/`
   is for strangers. Its `_middleware.ts` checks the website and the limits, the
   visitor's token opens one conversation, and the address they typed proves

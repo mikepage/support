@@ -2,7 +2,6 @@ import { defineHandler, type InferProps } from "void"
 import { getAuth } from "void/auth"
 import { db, sql } from "void/db"
 import { access } from "../lib/access.ts"
-import { viaAccess } from "../lib/cloudflare-access.ts"
 import { listErasures } from "../lib/erase.ts"
 import { notFound } from "../lib/errors.ts"
 import { seeOther } from "../lib/pages.ts"
@@ -24,23 +23,19 @@ export const loader = defineHandler(async (c) => {
     canManage,
     /** Null: may not remove a customer's data. */
     erasures: access.can(m.role, { customer: ["delete"] }) ? await listErasures(m) : null,
-    /** Without Cloudflare Access, people sign in with a password. */
-    passwords: !viaAccess(),
   }
 })
 
-// Through Better Auth's server API rather than its /api/auth endpoints: behind
-// Cloudflare Access those answer 404. Better Auth checks the caller's role
-// again, from the request's session cookie (a browser has one from its first
-// page; a request without it gets a 401).
+// Through Better Auth's server API, which checks the caller's role again, from
+// the request's session cookie.
 export const actions = {
-  /** Without Access, they get a link to set their password (lib/users.ts). */
+  /** They get a link to set their password (lib/users.ts). */
   add: defineHandler.withValidator({ body: UserAdd })(async (c, { body }) => {
     await access.requireRole(c, { user: ["create", "set-role"] })
     const { api } = getAuth(c)
     const headers = c.req.raw.headers
     await api.createUser({ body, headers }).catch(refused)
-    if (!viaAccess()) await api.requestPasswordReset({ body: { email: body.email, redirectTo: "/reset-password" }, headers }).catch(refused)
+    await api.requestPasswordReset({ body: { email: body.email, redirectTo: "/reset-password" }, headers }).catch(refused)
     return seeOther("/settings")
   }),
 
@@ -53,7 +48,7 @@ export const actions = {
     if (!before) throw notFound()
     const data = { ...(name !== before.name ? { name } : {}), ...(email !== before.email ? { email } : {}) }
     if (Object.keys(data).length) await api.adminUpdateUser({ body: { userId, data }, headers }).catch(refused)
-    if (password && !viaAccess()) await api.setUserPassword({ body: { userId, newPassword: password }, headers }).catch(refused)
+    if (password) await api.setUserPassword({ body: { userId, newPassword: password }, headers }).catch(refused)
     if (role !== before.role) await api.setRole({ body: { userId, role }, headers }).catch(refused)
     return seeOther("/settings")
   }),

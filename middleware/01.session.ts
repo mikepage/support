@@ -5,7 +5,6 @@
 import { defineMiddleware } from "void"
 import { getSession } from "void/auth"
 import { db, sql } from "void/db"
-import { signOutPath } from "../lib/cloudflare-access.ts"
 import { i18n, type Locale } from "../src/messages.ts"
 
 declare module "void" {
@@ -23,7 +22,6 @@ declare module "void" {
       /** Whether the sidebar is unfolded (a cookie src/components/Shell.tsx sets). */
       navOpen: boolean
       /** Where the user menu's sign-out goes afterwards. */
-      signOut: string
     }
   }
 }
@@ -51,8 +49,8 @@ const timeZoneOf = (cookie: string | undefined) => {
 
 export default defineMiddleware(async (c, next) => {
   const path = c.req.path
-  // The API, auth, MCP and Void's own endpoints answer for themselves.
-  if (path.startsWith("/api/") || path === "/mcp" || path.startsWith("/__") || path.includes(".")) return next()
+  // The API, auth and Void's own endpoints answer for themselves.
+  if (path.startsWith("/api/") || path.startsWith("/__") || path.includes(".")) return next()
 
   const session = getSession()
   const view = c.req.method === "GET" || c.req.method === "HEAD"
@@ -60,7 +58,7 @@ export default defineMiddleware(async (c, next) => {
     const back = path + new URL(c.req.url).search
     return to(path === "/" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(back)}`)
   }
-  // Signed in already (always, behind Cloudflare Access): on into the app.
+  // Signed in already: on into the app.
   if (session && open.includes(path)) return to(home)
 
   // Read, not the session's cached copy, so a changed role shows at once.
@@ -75,7 +73,6 @@ export default defineMiddleware(async (c, next) => {
     navOpen: !/(?:^|;\s*)nav=closed(?:;|$)/.test(c.req.header("cookie") ?? ""),
     timeZone: timeZoneOf(c.req.header("cookie")),
     locale,
-    signOut: signOutPath(),
   })
   c.set("headDefaults", { link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }], htmlAttrs: { lang: locale }, script: [{ innerHTML: head }] })
   await next()

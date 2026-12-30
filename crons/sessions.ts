@@ -1,5 +1,4 @@
-// Every 15 minutes: sessions that have ended. MCP clients keep no cookies,
-// so each of their calls leaves one behind.
+// Every 15 minutes: sessions that have ended.
 import { defineScheduled } from "void"
 import { db, sql } from "void/db"
 

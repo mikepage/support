@@ -13,7 +13,7 @@ import { Avatar } from "./kit.tsx"
 const themeIcons = { light: SunIcon, dark: MoonIcon, system: CircleHalfIcon }
 
 export default function UserMenu({ children }: { /** The app's own items. */ children?: ReactNode }) {
-  const { user, role, signOut } = useShared<{ user: { name: string; email: string } | null; role: string | null; signOut: string }>()
+  const { user, role } = useShared<{ user: { name: string; email: string } | null; role: string | null; signOut: string }>()
   const { t } = useI18n()
   const router = useRouter()
   const theme = useTheme()
@@ -29,9 +29,8 @@ export default function UserMenu({ children }: { /** The app's own items. */ chi
     void router.refresh()
   }
   const leave = async () => {
-    // Behind Cloudflare Access, on to Access's logout, which would otherwise sign you straight back in.
     await auth.signOut()
-    location.assign(signOut)
+    location.assign("/sign-in")
   }
   const name = user.name || user.email
   return (

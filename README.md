@@ -74,10 +74,11 @@ machine. `APP_URL` says where the app runs when it isn't the default.
 
 ## Signing in
 
-Deployed, Cloudflare Access is the sign-in, and there are no passwords. Only people an owner or admin added in
-Settings get in; the first person to sign in is the owner. Locally and in the
-tests it is email and password: `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`
-are not set there.
+With an email address and a password, by [Better Auth](https://better-auth.com).
+Nobody can sign up by themselves, except the very first person, who becomes the
+owner. After that an owner or admin adds people in Settings, and they get a mail
+with a link to set their password. "Forgot your password?" on the sign-in page
+sends such a link too.
 
 ## The chat widget
 
@@ -146,8 +147,7 @@ company that has that domain already is merged.
 What we know of a company comes from three places, and a stronger one wins:
 
 1. **A colleague** who edits it. That stays, until they empty the field.
-2. **An import**: a CSV with a name and an email or website. Or an AI client that has both the
-   other system and this inbox (`save_companies`, below). Both are for owners
+2. **An import**: a CSV with a name and an email or website. It is for owners
    and admins, and can be done again at any time: only what changed is written.
    A domain that several customers share, such as their web agency's, is skipped.
 3. **Its website** (`lib/company-info.ts`): Claude reads the front page and the
@@ -196,30 +196,6 @@ mail goes to Claude Opus 5.6 (Anthropic), through Cloudflare's AI Gateway and
 paid through Cloudflare, so there is no key. Anthropic keeps it for up to 30
 days.
 
-## MCP
-
-An AI client such as Claude Code can work in the inbox, as the person who
-connects it and with their role:
-
-```bash
-claude mcp add --transport http --scope user support https://support.mikepage.nl/mcp
-```
-
-Then run `/mcp` in `claude`, pick `support` and sign in.
-
-- **Signing in:** Cloudflare Access does it (Managed OAuth) and keeps the
-  tokens. The app has no OAuth server and stores no client tokens; `/mcp` takes
-  Access's token as the session. Without Access, as in local dev, `/mcp`
-  answers 401. Until Managed OAuth is on for the Access application, no client gets in.
-- **Tools** (`lib/mcp.ts`): find and read conversations, companies, saved replies and the
-  report; copy customers from another system into the companies (owners and
-  admins); add a note, tag, assign, snooze, close and reopen. Viewers only read.
-- **Not there on purpose:** sending mail, deleting, blocking and settings. A
-  mail is written by a stranger and may try to give the AI orders. The AI
-  leaves a draft as a note, and a person sends it.
-- What a client reads goes to the AI service behind it: customers' names,
-  addresses and mail. Connect only one you trust with that.
-
 ## Import from Intercom, Front or Zendesk
 
 Set a read-only token on the Worker (`env.ts`), and start it on the Import
@@ -246,10 +222,9 @@ email address are skipped and counted.
 | `lib/triage.ts`, `routes/api/conversations.ts` | Blocking a sender, merging, and one change to many conversations |
 | `lib/reports.ts` | The totals on the Reports page, and what counts as an answer |
 | `public/widget.js`, `lib/widget.ts`, `routes/api/widget/` | The chat widget: the script, a visitor's conversation, and the gate in front of it |
-| `lib/mcp.ts`, `lib/mcp/`, `routes/mcp.ts` | The MCP server and its tools |
 | `lib/uploads.ts` | Files for an answer that is still being written |
 | `lib/access.ts`, `lib/roles.ts` | What owner, admin, member and viewer may do |
-| `auth.ts`, `lib/users.ts`, `lib/cloudflare-access.ts` | Signing in, and who gets in |
+| `auth.ts`, `lib/users.ts` | Signing in, and who gets in |
 | `pages/`, `src/` | The pages, in React and Kumo; the strings in `src/messages.ts` |
 | `routes/api/` | The assistant, attachments, uploads |
 | `test/` | Everything on the built Worker, with fakes for the outside services |
@@ -263,15 +238,23 @@ to others as a hosted service. Keep the notices.
 
 ## Deploy
 
-`void.config.ts` describes the Worker. The first time, sign in with
-`cf auth login --profile personal` and set `BETTER_AUTH_SECRET`,
-`CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` (`env.ts`). Put Cloudflare Access in
-front of the domain before anyone uses it, with only `/widget.js` and
-`/api/widget` open if a website uses the chat. Then:
+`void.config.ts` describes the Worker: change the account and the domain to
+yours. The first time, sign in with `cf auth login --profile personal`, make the
+database with `cf d1 create --name support`, and put `BETTER_AUTH_SECRET=...` in a
+file outside the repository. Then, and again after every new
+migration:
+
+```bash
+pnpm exec cf d1 migrations apply <database id> --dir db/migrations --profile personal
+```
 
 ```bash
 pnpm run deploy
 ```
+
+The very first time, add `--secrets-file <that file>` to it.
+
+The first to sign up is the owner, so do that before you share the address.
 
 For mail: turn on Email Routing and Email Sending for the domain, send the
 support addresses to this Worker, and put the sending events on the queue

@@ -33,13 +33,6 @@ const line = (most: number) => z.string().trim().max(most)
 export const CompanyInput = z.object({ domain: line(253).min(1, "Enter a domain, such as example.com"), name: line(100).default("") })
 export const CompanyFields = z.object({ name: line(100), description: line(1000), industry: line(60), phone: line(40), city: line(80), country: line(60), customerNumber: line(40) })
 export const DomainInput = z.object({ domain: line(253).min(1, "Enter a domain, such as example.com") })
-/** From an AI client (lib/mcp.ts), which took them from another system. */
-export const CompaniesSave = z.object({
-  companies: z
-    .array(z.object({ domain: line(253).min(1).describe("Their own mail domain, website or mail address"), name: line(100).min(1), ...Object.fromEntries((["description", "industry", "phone", "city", "country", "customerNumber"] as const).map((k) => [k, CompanyFields.shape[k].optional()])) as Record<"description" | "industry" | "phone" | "city" | "country" | "customerNumber", z.ZodOptional<z.ZodString>> }))
-    .min(1)
-    .max(200),
-})
 /** The text of a CSV file. */
 export const CompanyFile = z.object({ csv: z.string().min(1).max(4_000_000) })
 
@@ -146,7 +139,7 @@ export const IdInput = IdParams
 
 const Role = z.enum(["owner", "admin", "member", "viewer"])
 export const UserAdd = z.object({ name: z.string().trim().min(1).max(200), email: Email, role: Role })
-/** `password` only when it changes; ignored behind Cloudflare Access. */
+/** `password` only when it changes. */
 export const UserUpdate = UserAdd.extend({ id: Id, password: z.string().min(10).max(128).optional() })
 
 export const sources = ["intercom", "front", "zendesk"] as const

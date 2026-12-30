@@ -1,7 +1,6 @@
 // The app's users, and for owners and admins, adding someone and changing or
 // removing a user in one dialog, through settings.server.ts. A new user gets
-// a link to set their password (lib/users.ts); behind Cloudflare Access there
-// are no passwords, and they sign in through Access.
+// a link to set their password (lib/users.ts).
 import { Badge, Button, Input, LayerCard, Table } from "@cloudflare/kumo"
 import { PlusIcon } from "@phosphor-icons/react"
 import { action } from "@void/react"
@@ -25,7 +24,7 @@ interface Form {
   role: Role
 }
 
-export default function Settings({ users, canManage, passwords, erasures }: Props) {
+export default function Settings({ users, canManage, erasures }: Props) {
   const { t, f } = useI18n()
   const refresh = useRefresh()
   const [erasing, setErasing] = useState(false)
@@ -59,7 +58,7 @@ export default function Settings({ users, canManage, passwords, erasures }: Prop
     const { id } = form
     if (id && (await act(() => action("/settings?remove", { data: { id } })))) setOpen(false)
   }
-  const hint = form.id ? (passwords ? t("settings.editHint") : null) : t(passwords ? "settings.addHint" : "settings.addAccessHint")
+  const hint = t(form.id ? "settings.editHint" : "settings.addHint")
 
   return (
     <Page>
@@ -102,12 +101,12 @@ export default function Settings({ users, canManage, passwords, erasures }: Prop
       )}
       {erasing && <EraseDialog onClose={() => setErasing(false)} onErased={() => void refresh()} />}
       {canManage && (
-        <FormDialog open={open} onClose={() => setOpen(false)} title={form.id ? t("settings.editTitle", { name: form.title }) : t("settings.addTitle")} submitLabel={form.id ? t("action.save") : t(passwords ? "settings.addSubmit" : "settings.add")} pending={pending} error={error} onSubmit={() => void save()}>
+        <FormDialog open={open} onClose={() => setOpen(false)} title={form.id ? t("settings.editTitle", { name: form.title }) : t("settings.addTitle")} submitLabel={form.id ? t("action.save") : t("settings.addSubmit")} pending={pending} error={error} onSubmit={() => void save()}>
           <Input label={t("settings.name")} autoComplete="off" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Input label={t("settings.email")} type="email" autoComplete="off" required error={wrong.email} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          {form.id && passwords && <Input label={t("settings.newPassword")} type="password" autoComplete="new-password" error={wrong.password} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />}
+          {form.id && <Input label={t("settings.newPassword")} type="password" autoComplete="new-password" error={wrong.password} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />}
           <Choice showLabel label={t("settings.role")} value={form.role} options={roles.map((role) => ({ value: role, label: roleLabel(role) }))} onChange={(role) => setForm({ ...form, role: role as Role })} />
-          {hint && <p className="text-kumo-subtle">{hint}</p>}
+          <p className="text-kumo-subtle">{hint}</p>
           {form.id && <div><Button variant="secondary-destructive" size="sm" disabled={pending} onClick={() => void remove()}>{t("settings.remove")}</Button></div>}
         </FormDialog>
       )}

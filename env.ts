@@ -6,15 +6,6 @@ export default defineEnv({
   ABOUT: string().default(""),
   // Generate with: openssl rand -base64 32
   BETTER_AUTH_SECRET: string(),
-  /**
-   * Sign-in through Cloudflare Access (lib/cloudflare-access.ts): the team's
-   * full host (`your-team.cloudflareaccess.com`) and the Access application's
-   * Audience (AUD) tag. With them set, Access's token is the sign-in and
-   * passwords are off; unset (local dev, tests), email and password. One
-   * without the other refuses everyone.
-   */
-  CF_ACCESS_TEAM_DOMAIN: string().optional(),
-  CF_ACCESS_AUD: string().optional(),
   /** Takes mail instead of the SEND_EMAIL binding, for the tests and `pnpm demo`. */
   MAIL_API_URL: url().optional(),
   /** "on" lets the assistant read conversations (lib/assistant.ts). They go to Claude, through Cloudflare's AI Gateway. */

@@ -1,15 +1,9 @@
 // Who gets in. One app, one set of users, each with a role on `user.role`
 // (Better Auth's admin plugin, roles from lib/access.ts):
 //
-// - Behind Cloudflare Access (deployed), Access checks who someone is, and
-//   only people with an account get in: an owner or admin adds them in
-//   Settings first. Signing in through Access never creates an account,
-//   except the very first one.
-// - Without Access (local dev, tests), sign-up is open until there is a
-//   user. After that it is closed, and an owner or admin adds people in
-//   Settings: a set-password link goes out (sendPasswordLink).
-//
-// Either way the first user is the owner.
+// Sign-up is open until there is a user: the first one is the owner. After
+// that it is closed, and an owner or admin adds people in Settings: a
+// set-password link goes out (sendPasswordLink).
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api"
 import { db, sql } from "void/db"
 import { env } from "void/env"
@@ -29,10 +23,8 @@ export const closeSignUp = createAuthMiddleware(async (ctx) => {
 
 /**
  * Better Auth's `databaseHooks.user.create.before`: the first user is the
- * owner. After that only an owner or admin's "add user" creates one, not
- * `/get-session`, where void/auth/cloudflare-access creates whoever Access
- * signed in, nor a path we don't know. The APIError makes Void's plugin answer
- * signed out instead of a 500.
+ * owner. After that only an owner or admin's "add user" creates one, not a
+ * path we don't know.
  */
 export const firstUserIsOwner = async <U extends object>(user: U, ctx: { path?: string } | null): Promise<{ data: U & { role: string } } | undefined> => {
   if (await signUpOpen()) return { data: { ...user, role: "owner" } }
