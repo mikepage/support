@@ -5,7 +5,7 @@
 // - MCP 2026-07-28 through the SDK's createMcpHandler (responseMode "json").
 // - The 2025 era (2025-03-26 to 2025-11-25) routed by hand with
 //   isLegacyRequest onto a stateless transport with JSON responses: the
-//   SDK's own fallback streams SSE. Same wiring as Studio.
+//   SDK's own fallback streams SSE.
 //
 // The caller is the request's Better Auth session, which Void's
 // cloudflareAccess plugin builds from the Cf-Access-Jwt-Assertion header.

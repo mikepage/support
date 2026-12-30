@@ -64,7 +64,7 @@ const tool = {
     properties: {
       name: { type: "string", description: "The name the company uses for itself, without a slogan or legal form." },
       description: { type: "string", description: "What the company does and for whom, in one or two plain Dutch sentences. No praise." },
-      industry: { type: "string", description: "Its line of business in one to three Dutch words, such as Vakantiepark, Camping or Webbureau." },
+      industry: { type: "string", description: "Its line of business in one to three Dutch words, such as Bakkerij, Webwinkel or Webbureau." },
       phone: { type: "string", description: "The general phone number, as written." },
       city: { type: "string", description: "The town it is in." },
       country: { type: "string", description: "Its country as two letters (ISO 3166-1), such as NL." },

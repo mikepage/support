@@ -2,7 +2,7 @@
 import { defineEnv, string, url } from "void/env"
 
 export default defineEnv({
-  /** What the assistant hears about the team it helps (lib/assistant.ts), such as "We make booking software for campsites.". */
+  /** What the assistant hears about the team it helps (lib/assistant.ts), such as "We run a web shop for garden tools.". */
   ABOUT: string().default(""),
   // Generate with: openssl rand -base64 32
   BETTER_AUTH_SECRET: string(),

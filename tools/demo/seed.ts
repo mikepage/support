@@ -28,9 +28,9 @@ const deliver = async (to: string, from: string, mail: string) => {
 const suggestion = (request: { messages: unknown[]; tools?: { name: string }[] }) => {
   const use = (name: string, input: object) => ({ content: [{ type: "tool_use", id: `use-${request.messages.length}`, name, input }], stop_reason: "tool_use" })
   // What a company's website says (lib/company-info.ts).
-  if (request.tools?.[0]?.name === "save_company") return use("save_company", { name: "Voorbeeldpark", description: "Verhuurt vakantiehuisjes aan zee, voor gezinnen en groepen.", industry: "Vakantiepark", phone: "0113 123 456", city: "Goes", country: "NL" })
+  if (request.tools?.[0]?.name === "save_company") return use("save_company", { name: "Bakkerij Voorbeeld", description: "Bakt brood en taart, en bezorgt in de buurt.", industry: "Bakkerij", phone: "0113 123 456", city: "Goes", country: "NL" })
   if (request.messages.length === 1) return use("search_saved_replies", { query: "screenshot" })
-  return use("propose", { summary: "The calendar on their website starts on the wrong day since this morning. Guests can pick the wrong arrival day, so they want it fixed today.", draft: "Hi,\n\nThanks for letting us know. We are looking into why the calendar starts on Sunday.\n\nCould you send us a screenshot of what you see, and the address of the page?\n\nWe will let you know by [time].", check: ["Fill in when you will answer: nobody has promised a time yet."], tags: ["Calendar"], assignee: "Demo Owner", sources: ["Ask for a screenshot"] })
+  return use("propose", { summary: "Their order form shows the wrong delivery day since this morning. Customers can pick a day without delivery, so they want it fixed today.", draft: "Hi,\n\nThanks for letting us know. We are looking into why the form offers Sunday.\n\nCould you send us a screenshot of what you see, and the address of the page?\n\nWe will let you know by [time].", check: ["Fill in when you will answer: nobody has promised a time yet."], tags: ["Orders"], assignee: "Demo Owner", sources: ["Ask for a screenshot"] })
 }
 
 let n = 0
@@ -57,13 +57,13 @@ await json("/mailboxes?create", { address: "support@demo.example", inboundAddres
 await json("/replies?create", { title: "Ask for a screenshot", body: "Could you send us a screenshot of what you see?" }, cookie)
 console.log(`Sign in as ${login.email}, password ${login.password}`)
 
-await text("Noor de Wit", "noor@parkzon.example.com", "Booking calendar shows the wrong week", "Hi,\r\n\r\nSince this morning the calendar on our website starts on Sunday instead of Saturday. Guests now pick the wrong arrival day.\r\n\r\nCan you look at this today?\r\n\r\nNoor")
-await text("Tom Bakker", "tom@bosrand.example.com", "Invoice for November", "Hello,\r\n\r\nCould you send the November invoice again? Our bookkeeper didn't get it.\r\n\r\nTom", "Els Bakker <els@bosrand.example.com>")
-await text("Lisa Jansen", "lisa@duinhoeve.example.com", "How do I add a second user?", "We have a new colleague at the front desk. Where do I add their account?")
-await text("Mark Visser", "mark@heidehof.example.com", "Photos upload very slowly", "Uploading ten photos takes about five minutes. Is that normal?")
+await text("Noor de Wit", "noor@broodhuis.example.com", "Order form shows the wrong day", "Hi,\r\n\r\nSince this morning our order form offers delivery on Sunday instead of Saturday. Customers now pick a day we don't deliver.\r\n\r\nCan you look at this today?\r\n\r\nNoor")
+await text("Tom Bakker", "tom@fietsplek.example.com", "Invoice for November", "Hello,\r\n\r\nCould you send the November invoice again? Our bookkeeper didn't get it.\r\n\r\nTom", "Els Bakker <els@fietsplek.example.com>")
+await text("Lisa Jansen", "lisa@bloemenhoek.example.com", "How do I add a second user?", "We have a new colleague in the shop. Where do I add their account?")
+await text("Mark Visser", "mark@fotostudio.example.com", "Photos upload very slowly", "Uploading ten photos takes about five minutes. Is that normal?")
 await deliver(
   "support@demo.example",
-  "eva@meerzicht.example.com",
-  ["From: Eva Smit <eva@meerzicht.example.com>", "Subject: New logo for the website", "Message-ID: <demo-html@demo.example>", "MIME-Version: 1.0", 'Content-Type: multipart/mixed; boundary="x"', "", "--x", "Content-Type: text/html; charset=utf-8", "", '<div style="font-family:Georgia"><h2 style="color:#0a7d5a">Our new logo</h2><p>Dear team,</p><p>Please find our <b>new logo</b> attached. Could you place it on the website this week?</p><img src="https://example.com/banner.png" width="400"><p>Kind regards,<br>Eva Smit</p></div>', "--x", 'Content-Type: image/svg+xml; name="logo.svg"', 'Content-Disposition: attachment; filename="logo.svg"', "", "<svg xmlns='http://www.w3.org/2000/svg'/>", "--x--", ""].join("\r\n"),
+  "eva@koffiebar.example.com",
+  ["From: Eva Smit <eva@koffiebar.example.com>", "Subject: New logo for the website", "Message-ID: <demo-html@demo.example>", "MIME-Version: 1.0", 'Content-Type: multipart/mixed; boundary="x"', "", "--x", "Content-Type: text/html; charset=utf-8", "", '<div style="font-family:Georgia"><h2 style="color:#0a7d5a">Our new logo</h2><p>Dear team,</p><p>Please find our <b>new logo</b> attached. Could you place it on the website this week?</p><img src="https://example.com/banner.png" width="400"><p>Kind regards,<br>Eva Smit</p></div>', "--x", 'Content-Type: image/svg+xml; name="logo.svg"', 'Content-Disposition: attachment; filename="logo.svg"', "", "<svg xmlns='http://www.w3.org/2000/svg'/>", "--x--", ""].join("\r\n"),
 )
 console.log("Standing in for Cloudflare's sending and Claude. Ctrl+C stops it.")

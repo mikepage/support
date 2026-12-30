@@ -103,7 +103,7 @@ describe("changing one", () => {
 
 describe("an import", () => {
   // As the console writes it.
-  const file = '\uFEFFName;Status;Customer Number;Locality;Email\r\n"Zon; Zee";Active;12;Goes;info@park.nl\r\nDuinhoeve;Active;13;Domburg;info@duinhoeve.nl\r\nJan;Active;14;Goes;jan@gmail.com\r\nOne;Active;15;Goes;web@agency.nl\r\nTwo;Active;16;Goes;web@agency.nl\r\n'
+  const file = '\uFEFFName;Status;Customer Number;Locality;Email\r\n"Zon; Zee";Active;12;Goes;info@park.nl\r\nVoorbeeld;Active;13;Domburg;info@voorbeeld.nl\r\nJan;Active;14;Goes;jan@gmail.com\r\nOne;Active;15;Goes;web@agency.nl\r\nTwo;Active;16;Goes;web@agency.nl\r\n'
 
   it("adds and updates, keeps what a colleague typed, and changes nothing the second time", async () => {
     await from("web@agency.nl")
@@ -112,8 +112,8 @@ describe("an import", () => {
     expect((await companyOf("web@agency.nl")).name).toBe("agency.nl")
     expect((await upload(file)).body).toEqual({ created: 0, updated: 0, unchanged: 2, skipped: 3 })
     expect((await upload(file.replace("Domburg", "Veere"))).body).toMatchObject({ updated: 1, unchanged: 1 })
-    await from("lisa@duinhoeve.nl")
-    expect(await companyOf("lisa@duinhoeve.nl")).toMatchObject({ name: "Duinhoeve", city: "Veere" })
+    await from("lisa@voorbeeld.nl")
+    expect(await companyOf("lisa@voorbeeld.nl")).toMatchObject({ name: "Voorbeeld", city: "Veere" })
     expect((await upload("a;b\n1;2")).body.code).toBe("IMPORT_COLUMNS")
   })
 
@@ -127,10 +127,10 @@ describe("an import", () => {
 describe("removing a customer's data", () => {
   it("takes the company along when nobody else is in it", async () => {
     await from("jan@jansen-bv.nl")
-    await from("kim@duinhoeve.nl")
+    await from("kim@voorbeeld.nl")
     expect((await call("/api/erase/find", { method: "POST", json: { email: "jan@jansen-bv.nl" }, cookie })).body.company).toBe("jansen-bv.nl")
-    for (const email of ["jan@jansen-bv.nl", "kim@duinhoeve.nl"]) expect((await call("/api/erase", { method: "POST", json: { email }, cookie })).status).toBe(200)
-    expect(await rows("SELECT domain FROM companies WHERE domain IN ('jansen-bv.nl', 'duinhoeve.nl')")).toEqual([{ domain: "duinhoeve.nl" }])
+    for (const email of ["jan@jansen-bv.nl", "kim@voorbeeld.nl"]) expect((await call("/api/erase", { method: "POST", json: { email }, cookie })).status).toBe(200)
+    expect(await rows("SELECT domain FROM companies WHERE domain IN ('jansen-bv.nl', 'voorbeeld.nl')")).toEqual([{ domain: "voorbeeld.nl" }])
     expect(await rows("SELECT * FROM company_domains WHERE domain = 'jansen-bv.nl'")).toEqual([])
   })
 })

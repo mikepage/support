@@ -6,6 +6,29 @@ address becomes a conversation; the team answers, assigns, tags, snoozes and
 closes it, and writes notes customers never see. The pages are React, in
 [Kumo](https://kumo-ui.com), Cloudflare's component library.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/conversation-dark.webp">
+  <img alt="The inbox: the list of conversations, one that is open with a note from a colleague, and who the customer is" src="docs/conversation-light.webp">
+</picture>
+
+## Screenshots
+
+All data in them is made up.
+
+**The assistant suggests, a person sends**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assistant-dark.webp">
+  <img alt="The assistant above the answer box, with a summary and a draft" src="docs/assistant-light.webp">
+</picture>
+
+**Rules do the routine work**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/rules-dark.webp">
+  <img alt="The Rules page: three rules with what each one looks at and does" src="docs/rules-light.webp">
+</picture>
+
 ## Run it
 
 ```bash
