@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["@cloudflare/workers-types"], "lib": ["ES2024", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "paths": { "void/queues": ["./.void/queues.d.ts"] } },
+  "include": ["db", "lib", "routes", "pages", "src", "queues", "crons", "email", "middleware", "auth.ts", ".void/*.d.ts"]
+}

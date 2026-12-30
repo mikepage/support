@@ -1,0 +1,17 @@
+/* Cloudflare's Kumo on Tailwind. Kumo's theme comes before Tailwind, and its
+   compiled components are a source for the utilities they use. */
+@source "../node_modules/@cloudflare/kumo/dist/**/*.js";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+/* The mode is the choice in the user menu, or the system's (src/theme.ts). */
+:root { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
+@layer base {
+  body { @apply bg-kumo-canvas text-base text-kumo-default antialiased; }
+  /* Phones zoom into a field with text under 16px. */
+  @media (width < 48rem) {
+    input:not([type="checkbox"], [type="radio"], [type="file"]), textarea { font-size: 16px !important; }
+  }
+}

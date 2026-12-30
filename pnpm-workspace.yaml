@@ -1,0 +1,25 @@
+# The app and its lint tool on TypeScript 6 (tools/lint).
+packages:
+  - tools/*
+
+# Exact pins.
+saveExact: true
+savePrefix: ""
+
+# Packages that may run install scripts (native binaries).
+allowBuilds:
+  esbuild: true
+  workerd: true
+  # Optional; Vite, Void and Drizzle fall back without them.
+  sharp: false
+  "@parcel/watcher": false
+  better-sqlite3: false
+
+minimumReleaseAgeExclude:
+  - "@void/deploy-cloudflare@1.21.1"
+  - "@void/deploy-core@1.21.1"
+  - "@void/edge@1.21.1"
+  - "@void/isr@1.21.1"
+  - "@void/platform@1.21.1"
+  - "@void/react@1.21.1"
+  - void@1.21.1
